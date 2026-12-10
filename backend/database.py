@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 import json
+import os
 from pathlib import Path
 import sqlite3
 from typing import Any, Iterator
@@ -15,7 +16,10 @@ SCHEMA_PATH = PROJECT_ROOT / "docs" / "schema.sql"
 
 
 def _resolve_db_path(db_path: Path | str | None = None) -> Path:
-    return Path(db_path) if db_path is not None else DEFAULT_DB_PATH
+    if db_path is not None:
+        return Path(db_path)
+    env_path = os.environ.get("PHYLOALIGN_DB_PATH")
+    return Path(env_path) if env_path else DEFAULT_DB_PATH
 
 
 @contextmanager

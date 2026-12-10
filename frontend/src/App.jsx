@@ -17,6 +17,7 @@ import AlignmentViewer from './components/AlignmentViewer';
 import CladogramViewer from './components/CladogramViewer';
 import SidebarInput from './components/SidebarInput';
 import SimilarityMatrix from './components/SimilarityMatrix';
+import { apiUrl } from './utils/api';
 import { downloadNewick, downloadPng300Dpi, downloadSvg } from './utils/treeExport';
 
 function buildFastaFromSequences(sequences) {
@@ -61,7 +62,7 @@ export default function App() {
   const fetchSavedProjects = useCallback(async () => {
     setIsLoadingProjects(true);
     try {
-      const resp = await fetch('/api/projects');
+      const resp = await fetch(apiUrl('/api/projects'));
       if (!resp.ok) return;
       const data = await resp.json();
       setSavedProjects(data.projects || []);
@@ -92,7 +93,7 @@ export default function App() {
     setValidationError('');
     setStatusMessage('');
     try {
-      const resp = await fetch('/api/sample-data');
+      const resp = await fetch(apiUrl('/api/sample-data'));
       const data = await resp.json();
       if (!resp.ok) {
         throw new Error(data?.detail || 'Gagal memuat data contoh 16S rRNA.');
@@ -116,7 +117,7 @@ export default function App() {
     setValidationError('');
     setStatusMessage('');
     try {
-      const resp = await fetch('/api/parse-fasta', {
+      const resp = await fetch(apiUrl('/api/parse-fasta'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fasta_text: fastaText }),
@@ -153,7 +154,7 @@ export default function App() {
 
       const formData = new FormData();
       formData.append('file', file);
-      const resp = await fetch('/api/parse-fasta', {
+      const resp = await fetch(apiUrl('/api/parse-fasta'), {
         method: 'POST',
         body: formData,
       });
@@ -199,7 +200,7 @@ export default function App() {
     setValidationError('');
     setStatusMessage('');
     try {
-      const resp = await fetch('/api/analyze', {
+      const resp = await fetch(apiUrl('/api/analyze'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -234,7 +235,7 @@ export default function App() {
     const trimmed = projectTitle.trim();
     if (!trimmed) return;
     try {
-      const resp = await fetch(`/api/projects/${projectId}`, {
+      const resp = await fetch(apiUrl(`/api/projects/${projectId}`), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title: trimmed }),
@@ -250,7 +251,7 @@ export default function App() {
   const handleLoadSavedProject = async (id) => {
     setValidationError('');
     try {
-      const resp = await fetch(`/api/projects/${id}`);
+      const resp = await fetch(apiUrl(`/api/projects/${id}`));
       const data = await resp.json();
       if (!resp.ok) {
         throw new Error(data?.detail || 'Gagal memuat proyek.');
@@ -296,7 +297,7 @@ export default function App() {
   const handleDeleteSavedProject = async (id, e) => {
     e.stopPropagation();
     try {
-      const resp = await fetch(`/api/projects/${id}`, { method: 'DELETE' });
+      const resp = await fetch(apiUrl(`/api/projects/${id}`), { method: 'DELETE' });
       if (resp.ok) {
         if (projectId === id) {
           setProjectId(null);

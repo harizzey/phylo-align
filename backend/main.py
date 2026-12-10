@@ -3,33 +3,31 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import os
+from pathlib import Path
+import sys
 import time
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-try:
-    from . import database
-    from .bio_engine import (
-        BioEngineError,
-        FastaValidationError,
-        _compute_nearest_neighbors,
-        parse_fasta,
-        run_phylogenetic_analysis,
-    )
-    from .sample_data import get_sample_dataset
-except ImportError:  # Allows running directly from backend/ via `uvicorn main:app`
-    import database
-    from bio_engine import (
-        BioEngineError,
-        FastaValidationError,
-        _compute_nearest_neighbors,
-        parse_fasta,
-        run_phylogenetic_analysis,
-    )
-    from sample_data import get_sample_dataset
+BACKEND_DIR = Path(__file__).resolve().parent
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+import database
+from bio_engine import (
+    BioEngineError,
+    FastaValidationError,
+    _compute_nearest_neighbors,
+    parse_fasta,
+    run_phylogenetic_analysis,
+)
+from sample_data import get_sample_dataset
 
 
 @asynccontextmanager
@@ -48,17 +46,13 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+_cors_env = os.environ.get("CORS_ORIGINS", "").strip()
+_cors_origins = [o.strip() for o in _cors_env.split(",") if o.strip()] if _cors_env else ["*"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:4173",
-        "http://127.0.0.1:4173",
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
-    allow_credentials=True,
+    allow_origins=_cors_origins,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -280,3 +274,34 @@ def api_delete_project(project_id: int) -> dict[str, Any]:
     if not deleted:
         raise HTTPException(status_code=404, detail=f"Proyek dengan id={project_id} tidak ditemukan.")
     return {"deleted": True, "project_id": project_id}
+
+
+# --- Static Frontend Serving (Single-Container Production Mode) ---
+
+FRONTEND_DIST_DIR = BACKEND_DIR.parent / "frontend" / "dist"
+_ASSETS_DIR = FRONTEND_DIST_DIR / "assets"
+
+if _ASSETS_DIR.is_dir():
+    app.mount("/assets", StaticFiles(directory=str(_ASSETS_DIR)), name="frontend-assets")
+
+
+@app.get("/", include_in_schema=False)
+@app.get("/{full_path:path}", include_in_schema=False)
+def serve_frontend(full_path: str = "") -> FileResponse:
+    if full_path == "api" or full_path.startswith("api/"):
+        raise HTTPException(status_code=404, detail="Endpoint API tidak ditemukan.")
+
+    index_file = FRONTEND_DIST_DIR / "index.html"
+    if not index_file.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Frontend build (frontend/dist) tidak ditemukan. Jalankan `npm run build` di folder frontend/.",
+        )
+
+    dist_root = FRONTEND_DIST_DIR.resolve()
+    if full_path:
+        candidate = (FRONTEND_DIST_DIR / full_path).resolve()
+        if candidate.is_relative_to(dist_root) and candidate.is_file():
+            return FileResponse(str(candidate))
+
+    return FileResponse(str(index_file))
