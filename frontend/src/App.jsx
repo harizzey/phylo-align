@@ -310,11 +310,11 @@ export default function App() {
   };
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-white text-[#001B3D]">
-      {/* Header Bar (56px) */}
-      <header className="h-[56px] shrink-0 bg-white border-b border-[#E2E8F0] px-4 flex items-center justify-between gap-4">
+    <div className="min-h-screen w-full lg:h-screen lg:overflow-hidden flex flex-col bg-white text-[#001B3D] overflow-x-hidden">
+      {/* Header Bar (flexible on mobile, 56px min-height) */}
+      <header className="min-h-[56px] shrink-0 bg-white border-b border-[#E2E8F0] px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
         {/* Left: Logo + Editable Project Title */}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 basis-[240px]">
           <div className="flex items-center gap-2 shrink-0">
             <div className="w-8 h-8 rounded bg-[#001B3D] flex items-center justify-center">
               <svg
@@ -339,13 +339,13 @@ export default function App() {
               <span className="text-sm font-bold tracking-tight text-[#001B3D] block">
                 PhyloAlign
               </span>
-              <span className="text-[10px] font-medium text-[#64748B] block">
+              <span className="text-[10px] font-medium text-[#64748B] hidden sm:block">
                 16S rRNA Workspace
               </span>
             </div>
           </div>
 
-          <span className="h-5 w-px bg-[#E2E8F0] shrink-0" />
+          <span className="h-5 w-px bg-[#E2E8F0] shrink-0 hidden sm:inline-block" />
 
           <input
             type="text"
@@ -358,12 +358,12 @@ export default function App() {
               }
             }}
             aria-label="Judul Proyek"
-            className="w-64 sm:w-80 rounded border border-transparent hover:border-[#CBD5E1] focus:border-[#0065E1] focus:bg-white bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-[#001B3D] focus:outline-none truncate transition-colors"
+            className="flex-1 min-w-[120px] max-w-full sm:max-w-xs md:max-w-sm rounded border border-transparent hover:border-[#CBD5E1] focus:border-[#0065E1] focus:bg-white bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-[#001B3D] focus:outline-none truncate transition-colors"
           />
         </div>
 
         {/* Right: Saved Projects + Sample Data + Quick Exports */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Saved Projects Dropdown */}
           <div className="relative" ref={projectsPopoverRef}>
             <button
@@ -376,14 +376,14 @@ export default function App() {
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium bg-white border border-[#CBD5E1] rounded text-[#001B3D] hover:border-[#0065E1] hover:text-[#0065E1] transition-colors cursor-pointer"
             >
               <FolderOpen className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Proyek Tersimpan</span>
+              <span className="hidden sm:inline">Proyek Tersimpan</span>
               <span className="font-mono text-[10.5px] px-1.5 py-0.2 rounded bg-[#F1F5F9] text-[#475569]">
                 {savedProjects.length}
               </span>
             </button>
 
             {isProjectsOpen ? (
-              <div className="absolute right-0 mt-1.5 w-96 bg-white border border-[#CBD5E1] rounded z-50 overflow-hidden">
+              <div className="absolute right-0 mt-1.5 w-[min(92vw,384px)] bg-white border border-[#CBD5E1] rounded z-50 overflow-hidden">
                 <div className="px-3 py-2 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center justify-between">
                   <span className="text-xs font-semibold text-[#001B3D]">
                     Riwayat Proyek SQLite
@@ -452,14 +452,14 @@ export default function App() {
           </button>
 
           {analysisResult ? (
-            <div className="hidden sm:flex items-center gap-1 border-l border-[#E2E8F0] pl-2">
+            <div className="flex items-center gap-1 sm:border-l border-[#E2E8F0] sm:pl-2">
               <button
                 type="button"
                 onClick={() => downloadSvg(svgRef.current, projectTitle)}
                 className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-medium bg-white border border-[#CBD5E1] rounded text-[#001B3D] hover:border-[#0065E1] hover:text-[#0065E1] cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
-                SVG
+                <span>SVG</span>
               </button>
               <button
                 type="button"
@@ -467,7 +467,7 @@ export default function App() {
                 className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-medium bg-white border border-[#CBD5E1] rounded text-[#001B3D] hover:border-[#0065E1] hover:text-[#0065E1] cursor-pointer"
               >
                 <ImageDown className="w-3.5 h-3.5" />
-                PNG
+                <span>PNG</span>
               </button>
               <button
                 type="button"
@@ -475,15 +475,15 @@ export default function App() {
                 className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-medium bg-white border border-[#CBD5E1] rounded text-[#001B3D] hover:border-[#0065E1] hover:text-[#0065E1] cursor-pointer"
               >
                 <FileCode2 className="w-3.5 h-3.5" />
-                .nwk
+                <span>.nwk</span>
               </button>
             </div>
           ) : null}
         </div>
       </header>
 
-      {/* Main 2-Zone Body: Left Sidebar + Center Workspace */}
-      <div className="flex-1 flex min-h-0 overflow-hidden">
+      {/* Main 2-Zone Body: Stacked on mobile/tablet, Side-by-side on desktop */}
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0 lg:overflow-hidden">
         <SidebarInput
           fastaText={fastaText}
           onFastaTextChange={setFastaText}
@@ -509,12 +509,15 @@ export default function App() {
         {/* Center Workspace */}
         <main className="flex-1 flex flex-col min-w-0 min-h-0 bg-white">
           {/* Tab Bar */}
-          <div className="h-[44px] shrink-0 px-4 border-b border-[#E2E8F0] bg-white flex items-center justify-between gap-4">
-            <nav className="flex items-center h-full gap-1" aria-label="Tab Visualisasi">
+          <div className="min-h-[44px] shrink-0 px-3 sm:px-4 border-b border-[#E2E8F0] bg-white flex flex-wrap items-center justify-between gap-2">
+            <nav
+              className="flex items-center gap-1 overflow-x-auto max-w-full"
+              aria-label="Tab Visualisasi"
+            >
               <button
                 type="button"
                 onClick={() => setActiveTab('cladogram')}
-                className={`h-full px-3 inline-flex items-center gap-1.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap py-2.5 px-3 inline-flex items-center gap-1.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
                   activeTab === 'cladogram'
                     ? 'border-[#0065E1] text-[#0065E1]'
                     : 'border-transparent text-[#64748B] hover:text-[#001B3D]'
@@ -526,7 +529,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveTab('alignment')}
-                className={`h-full px-3 inline-flex items-center gap-1.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap py-2.5 px-3 inline-flex items-center gap-1.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
                   activeTab === 'alignment'
                     ? 'border-[#0065E1] text-[#0065E1]'
                     : 'border-transparent text-[#64748B] hover:text-[#001B3D]'
@@ -538,7 +541,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveTab('matrix')}
-                className={`h-full px-3 inline-flex items-center gap-1.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap py-2.5 px-3 inline-flex items-center gap-1.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
                   activeTab === 'matrix'
                     ? 'border-[#0065E1] text-[#0065E1]'
                     : 'border-transparent text-[#64748B] hover:text-[#001B3D]'
@@ -559,8 +562,8 @@ export default function App() {
 
           {/* Tab Body */}
           {!analysisResult ? (
-            <div className="flex-1 flex items-center justify-center p-8 bg-white">
-              <div className="max-w-lg w-full border border-[#E2E8F0] rounded bg-[#F8FAFC] p-6 space-y-4">
+            <div className="flex-1 flex items-center justify-center p-4 sm:p-8 bg-white">
+              <div className="max-w-lg w-full border border-[#E2E8F0] rounded bg-[#F8FAFC] p-4 sm:p-6 space-y-4">
                 <div className="space-y-1">
                   <span className="inline-block font-mono text-[10.5px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-[#DBEAFE] text-[#1E40AF]">
                     Clean Scientific Workspace
@@ -576,7 +579,7 @@ export default function App() {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 text-[11px]">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
                   <div className="bg-white border border-[#E2E8F0] rounded p-2.5">
                     <div className="font-mono font-semibold text-[#0065E1]">01</div>
                     <div className="font-semibold text-[#001B3D] mt-0.5">Input FASTA</div>
@@ -662,31 +665,28 @@ export default function App() {
 
           {/* Bottom Statistics & Closest Match Summary Panel */}
           {analysisResult ? (
-            <footer className="shrink-0 bg-[#F8FAFC] border-t border-[#E2E8F0] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <footer className="shrink-0 bg-[#F8FAFC] border-t border-[#E2E8F0] px-3 sm:px-4 py-2.5 space-y-2.5">
               {/* 4 Key Alignment Metrics */}
-              <div className="flex flex-wrap items-center gap-4 text-xs">
-                <div>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+                <div className="bg-white border border-[#E2E8F0] rounded px-2.5 py-1.5">
                   <span className="text-[#64748B] text-[11px] block">Total Sekuens</span>
                   <span className="font-mono font-bold text-[#001B3D]">
                     {analysisResult.total_sequences} taksa
                   </span>
                 </div>
-                <span className="h-6 w-px bg-[#E2E8F0]" />
-                <div>
+                <div className="bg-white border border-[#E2E8F0] rounded px-2.5 py-1.5">
                   <span className="text-[#64748B] text-[11px] block">Aligned Sites</span>
                   <span className="font-mono font-bold text-[#001B3D]">
                     {analysisResult.alignment_length} bp
                   </span>
                 </div>
-                <span className="h-6 w-px bg-[#E2E8F0]" />
-                <div>
+                <div className="bg-white border border-[#E2E8F0] rounded px-2.5 py-1.5">
                   <span className="text-[#64748B] text-[11px] block">Situs Lestari (Conserved)</span>
                   <span className="font-mono font-bold text-[#166534]">
                     {analysisResult.conserved_sites}
                   </span>
                 </div>
-                <span className="h-6 w-px bg-[#E2E8F0]" />
-                <div>
+                <div className="bg-white border border-[#E2E8F0] rounded px-2.5 py-1.5">
                   <span className="text-[#64748B] text-[11px] block">Situs Variabel</span>
                   <span className="font-mono font-bold text-[#D92D20]">
                     {analysisResult.variable_sites}
@@ -696,20 +696,27 @@ export default function App() {
 
               {/* Closest Match Cards for Sample Isolates */}
               {analysisResult.nearest_neighbors && analysisResult.nearest_neighbors.length > 0 ? (
-                <div className="flex items-center gap-2 overflow-x-auto max-w-full py-0.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
                   {analysisResult.nearest_neighbors.map((nn) => (
                     <div
                       key={nn.isolate_name}
-                      className="shrink-0 rounded border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] flex items-center gap-1.5"
+                      className="rounded border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-[11px] flex items-center justify-between gap-2 min-w-0"
                     >
-                      <span className="font-bold" style={{ color: isolateAccent }}>
-                        {nn.isolate_name}
-                      </span>
-                      <span className="text-[#64748B]">&rarr;</span>
-                      <span className={nn.closest_is_sample ? 'font-bold' : 'italic font-medium text-[#001B3D]'}>
-                        {nn.closest_species}
-                      </span>
-                      <span className="font-mono font-semibold text-[#166534] bg-[#DCFCE7] px-1.5 py-0.2 rounded">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="font-bold shrink-0" style={{ color: isolateAccent }}>
+                          {nn.isolate_name}
+                        </span>
+                        <span className="text-[#64748B] shrink-0">&rarr;</span>
+                        <span
+                          className={`truncate ${
+                            nn.closest_is_sample ? 'font-bold' : 'italic font-medium text-[#001B3D]'
+                          }`}
+                          title={nn.closest_species}
+                        >
+                          {nn.closest_species}
+                        </span>
+                      </div>
+                      <span className="shrink-0 font-mono font-semibold text-[#166534] bg-[#DCFCE7] px-1.5 py-0.5 rounded">
                         {Number(nn.identity_percent).toFixed(2)}%
                       </span>
                     </div>

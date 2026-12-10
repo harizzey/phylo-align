@@ -12,7 +12,6 @@ const BASE_STYLES = {
 const AMBIGUITY_STYLE = { bg: '#F3E8FF', text: '#6B21A8' };
 
 const CELL_WIDTH = 20;
-const LABEL_WIDTH = 220;
 const OVERSCAN = 18;
 
 export default function AlignmentViewer({
@@ -104,8 +103,9 @@ export default function AlignmentViewer({
     return null;
   }
 
+  const labelWidth = viewportWidth < 640 ? 140 : 220;
   const totalCols = visibleColumns.length;
-  const visibleTrackWidth = Math.max(240, viewportWidth - LABEL_WIDTH);
+  const visibleTrackWidth = Math.max(180, viewportWidth - labelWidth);
   const startIdx = Math.max(0, Math.floor(scrollLeft / CELL_WIDTH) - OVERSCAN);
   const endIdx = Math.min(totalCols, Math.ceil((scrollLeft + visibleTrackWidth) / CELL_WIDTH) + OVERSCAN);
 
@@ -115,11 +115,11 @@ export default function AlignmentViewer({
   const totalTrackWidth = totalCols * CELL_WIDTH;
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-white">
+    <div className="w-full max-w-full flex-1 flex flex-col min-h-0 bg-white">
       {/* Toolbar Alignment */}
-      <div className="px-4 py-2.5 bg-[#F8FAFC] border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex rounded border border-[#CBD5E1] bg-white p-0.5">
+      <div className="px-3 sm:px-4 py-2.5 bg-[#F8FAFC] border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="inline-flex flex-wrap rounded border border-[#CBD5E1] bg-white p-0.5">
             <button
               type="button"
               onClick={() => setMutationsOnly(false)}
@@ -194,19 +194,19 @@ export default function AlignmentViewer({
         <div
           ref={scrollContainerRef}
           onScroll={(e) => setScrollLeft(e.currentTarget.scrollLeft)}
-          className="flex-1 overflow-auto bg-white"
+          className="w-full max-w-full flex-1 overflow-auto bg-white"
         >
-          <div style={{ width: LABEL_WIDTH + totalTrackWidth }} className="min-w-full">
+          <div style={{ width: labelWidth + totalTrackWidth }} className="min-w-full">
             {/* Sticky Header: Position Ruler + Conservation Strip */}
             <div className="sticky top-0 z-20 bg-[#F8FAFC] border-b border-[#E2E8F0]">
               {/* Ruler Row */}
               <div className="flex items-center h-7 border-b border-[#E2E8F0]">
                 <div
-                  style={{ width: LABEL_WIDTH }}
-                  className="sticky left-0 z-30 shrink-0 h-full px-3 flex items-center justify-between bg-[#F8FAFC] border-r border-[#E2E8F0] text-[11px] font-semibold uppercase tracking-wider text-[#475569]"
+                  style={{ width: labelWidth }}
+                  className="sticky left-0 z-30 shrink-0 h-full px-2.5 sm:px-3 flex items-center justify-between bg-[#F8FAFC] border-r border-[#E2E8F0] text-[11px] font-semibold uppercase tracking-wider text-[#475569]"
                 >
                   <span>Takson</span>
-                  <span className="font-mono text-[10px] text-[#64748B]">Pos (bp)</span>
+                  <span className="font-mono text-[10px] text-[#64748B] hidden sm:inline">Pos (bp)</span>
                 </div>
                 <div className="flex h-full" style={{ width: totalTrackWidth }}>
                   {leftPad > 0 ? <div style={{ width: leftPad, flexShrink: 0 }} /> : null}
@@ -229,10 +229,10 @@ export default function AlignmentViewer({
               {/* Consensus / Conservation Row */}
               <div className="flex items-center h-5 bg-white">
                 <div
-                  style={{ width: LABEL_WIDTH }}
-                  className="sticky left-0 z-30 shrink-0 h-full px-3 flex items-center bg-[#F8FAFC] border-r border-[#E2E8F0] text-[10.5px] font-medium text-[#64748B]"
+                  style={{ width: labelWidth }}
+                  className="sticky left-0 z-30 shrink-0 h-full px-2.5 sm:px-3 flex items-center bg-[#F8FAFC] border-r border-[#E2E8F0] text-[10.5px] font-medium text-[#64748B] truncate"
                 >
-                  Status Situs (* / &bull;)
+                  Status (* / &bull;)
                 </div>
                 <div className="flex h-full" style={{ width: totalTrackWidth }}>
                   {leftPad > 0 ? <div style={{ width: leftPad, flexShrink: 0 }} /> : null}
@@ -264,8 +264,8 @@ export default function AlignmentViewer({
                 return (
                   <div key={seq.taxon_name} className="flex items-center h-7 hover:bg-[#F8FAFC]">
                     <div
-                      style={{ width: LABEL_WIDTH }}
-                      className="sticky left-0 z-10 shrink-0 h-full px-3 flex items-center justify-between gap-2 bg-white border-r border-[#E2E8F0]"
+                      style={{ width: labelWidth }}
+                      className="sticky left-0 z-10 shrink-0 h-full px-2.5 sm:px-3 flex items-center justify-between gap-2 bg-white border-r border-[#E2E8F0]"
                     >
                       <span
                         className={`text-xs truncate ${

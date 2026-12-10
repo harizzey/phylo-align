@@ -172,12 +172,12 @@ export default function CladogramViewer({
   const modelLabel = distanceModel === 'kimura_2p' ? 'Kimura 2-Parameter' : 'p-distance';
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-white">
+    <div className="w-full max-w-full flex-1 flex flex-col min-h-0 bg-white">
       {/* Toolbar Kanvas */}
-      <div className="px-4 py-2.5 bg-[#F8FAFC] border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="px-3 sm:px-4 py-2.5 bg-[#F8FAFC] border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           {/* Segmented Control: Cladogram vs Phylogram */}
-          <div className="inline-flex rounded border border-[#CBD5E1] bg-white p-0.5">
+          <div className="inline-flex flex-wrap rounded border border-[#CBD5E1] bg-white p-0.5">
             <button
               type="button"
               onClick={() => setViewMode('cladogram')}
@@ -244,7 +244,7 @@ export default function CladogramViewer({
           </label>
 
           {/* Isolate Accent Color Swatch */}
-          <div className="inline-flex items-center gap-1.5 text-xs text-[#475569] border-l border-[#E2E8F0] pl-3">
+          <div className="inline-flex items-center gap-1.5 text-xs text-[#475569] sm:border-l border-[#E2E8F0] sm:pl-3">
             <span className="font-medium">Isolat:</span>
             <button
               type="button"
@@ -266,7 +266,7 @@ export default function CladogramViewer({
         </div>
 
         {/* Canvas Export Buttons */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => downloadSvg(svgRef.current, projectTitle)}
@@ -296,9 +296,9 @@ export default function CladogramViewer({
       </div>
 
       {/* SVG Canvas Viewport */}
-      <div className="relative flex-1 overflow-auto bg-white p-4">
-        <div className="inline-block min-w-full">
-          <div className="mb-2 flex items-center justify-between text-[11px] text-[#64748B]">
+      <div className="relative flex-1 w-full max-w-full overflow-auto bg-white p-2.5 sm:p-4">
+        <div className="w-full max-w-full">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B]">
             <span>
               Metode: <strong className="text-[#001B3D]">{treeMethod}</strong> &middot; Model Jarak:{' '}
               <strong className="text-[#001B3D]">{modelLabel}</strong> &middot; Mode:{' '}
@@ -314,13 +314,13 @@ export default function CladogramViewer({
             </span>
           </div>
 
-          <div className="border border-[#E2E8F0] rounded bg-white overflow-x-auto">
+          <div className="w-full max-w-full border border-[#E2E8F0] rounded bg-white overflow-x-auto">
             <svg
               ref={svgRef}
               width={svgWidth}
               height={svgHeight}
               viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-              className="block select-none"
+              className="block select-none min-w-[640px]"
               style={{ backgroundColor: '#FFFFFF' }}
             >
               {/* Root stem stub */}

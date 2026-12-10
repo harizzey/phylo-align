@@ -58,10 +58,10 @@ export default function SimilarityMatrix({
   const modelLabel = distanceModel === 'kimura_2p' ? 'Kimura 2-Parameter (K2P)' : 'p-distance';
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-white">
+    <div className="w-full max-w-full flex-1 flex flex-col min-h-0 bg-white">
       {/* Toolbar Matrix */}
-      <div className="px-4 py-2.5 bg-[#F8FAFC] border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded border border-[#CBD5E1] bg-white p-0.5">
+      <div className="px-3 sm:px-4 py-2.5 bg-[#F8FAFC] border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex flex-wrap rounded border border-[#CBD5E1] bg-white p-0.5">
           <button
             type="button"
             onClick={() => setMatrixMode('similarity')}
@@ -119,17 +119,17 @@ export default function SimilarityMatrix({
       </div>
 
       {/* Main Content Area: Matrix + Closest Matches Summary */}
-      <div className="flex-1 overflow-auto p-4 space-y-5">
+      <div className="w-full max-w-full flex-1 overflow-auto p-3 sm:p-4 space-y-5">
         {/* Closest Reference Summary Table for Isolates */}
         {nearestNeighbors && nearestNeighbors.length > 0 ? (
-          <div className="border border-[#E2E8F0] rounded bg-white overflow-hidden">
+          <div className="w-full max-w-full border border-[#E2E8F0] rounded bg-white overflow-hidden">
             <div className="px-3.5 py-2 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center gap-2">
               <Award className="w-4 h-4 text-[#0065E1]" />
               <h3 className="text-xs font-semibold uppercase tracking-wider text-[#001B3D]">
                 Identifikasi Kekerabatan Terdekat Isolat Uji
               </h3>
             </div>
-            <div className="overflow-x-auto">
+            <div className="w-full max-w-full overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]">
@@ -167,11 +167,11 @@ export default function SimilarityMatrix({
         ) : null}
 
         {/* Symmetric Heatmap Matrix */}
-        <div className="border border-[#E2E8F0] rounded bg-white overflow-x-auto">
+        <div className="w-full max-w-full border border-[#E2E8F0] rounded bg-white overflow-x-auto">
           <table className="border-collapse text-xs w-max min-w-full">
             <thead>
               <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
-                <th className="sticky left-0 z-20 bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-[#475569] min-w-[190px]">
+                <th className="sticky left-0 z-20 bg-slate-50 border-r border-[#E2E8F0] px-2.5 sm:px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-[#475569] min-w-[145px] sm:min-w-[190px]">
                   Takson ({taxa.length})
                 </th>
                 {taxa.map((colTaxon, colIdx) => {
@@ -206,8 +206,8 @@ export default function SimilarityMatrix({
                 return (
                   <tr key={`row-${rowTaxon}`}>
                     <th
-                      className={`sticky left-0 z-10 border-r border-[#E2E8F0] px-3 py-2 text-left whitespace-nowrap ${
-                        isRowHighlighted ? 'bg-[#EFF6FF]' : 'bg-white'
+                      className={`sticky left-0 z-10 border-r border-[#E2E8F0] px-2.5 sm:px-3 py-2 text-left whitespace-nowrap ${
+                        isRowHighlighted ? 'bg-[#EFF6FF]' : 'bg-slate-50'
                       }`}
                     >
                       <span className="font-mono text-[10px] text-[#64748B] mr-2">
