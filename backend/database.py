@@ -40,13 +40,59 @@ def get_connection(db_path: Path | str | None = None) -> Iterator[sqlite3.Connec
         conn.close()
 
 
-def init_db(db_path: Path | str | None = None) -> Path:
-    """Initialize SQLite database using DDL from docs/schema.sql."""
-    resolved = _resolve_db_path(db_path)
-    if not SCHEMA_PATH.exists():
-        raise FileNotFoundError(f"Schema file not found: {SCHEMA_PATH}")
+_FALLBACK_SCHEMA_SQL = """
+PRAGMA foreign_keys = ON;
 
-    schema_sql = SCHEMA_PATH.read_text(encoding="utf-8")
+CREATE TABLE IF NOT EXISTS projects (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title VARCHAR(150) NOT NULL DEFAULT 'Analisis Filogenetik 16S rRNA',
+    gene_marker VARCHAR(50) DEFAULT '16S rRNA',
+    distance_model VARCHAR(30) NOT NULL DEFAULT 'p-distance',
+    tree_method VARCHAR(20) NOT NULL DEFAULT 'NJ',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS sequences (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL,
+    taxon_name VARCHAR(150) NOT NULL,
+    accession_number VARCHAR(50),
+    is_sample_isolate BOOLEAN NOT NULL DEFAULT 0,
+    raw_sequence TEXT NOT NULL,
+    aligned_sequence TEXT,
+    sequence_length INTEGER NOT NULL,
+    display_order INTEGER DEFAULT 0,
+    FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS analysis_results (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER UNIQUE NOT NULL,
+    newick_tree TEXT NOT NULL,
+    tree_json TEXT NOT NULL,
+    similarity_matrix_json TEXT NOT NULL,
+    distance_matrix_json TEXT NOT NULL,
+    alignment_length INTEGER NOT NULL,
+    conserved_sites INTEGER NOT NULL DEFAULT 0,
+    variable_sites INTEGER NOT NULL DEFAULT 0,
+    computed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_sequences_project_id ON sequences(project_id);
+CREATE INDEX IF NOT EXISTS idx_analysis_project_id ON analysis_results(project_id);
+"""
+
+
+def init_db(db_path: Path | str | None = None) -> Path:
+    """Initialize SQLite database using DDL from docs/schema.sql (with embedded fallback)."""
+    resolved = _resolve_db_path(db_path)
+    schema_sql = (
+        SCHEMA_PATH.read_text(encoding="utf-8")
+        if SCHEMA_PATH.exists()
+        else _FALLBACK_SCHEMA_SQL
+    )
     with get_connection(resolved) as conn:
         conn.executescript(schema_sql)
     return resolved
