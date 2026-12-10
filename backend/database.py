@@ -19,7 +19,11 @@ def _resolve_db_path(db_path: Path | str | None = None) -> Path:
     if db_path is not None:
         return Path(db_path)
     env_path = os.environ.get("PHYLOALIGN_DB_PATH")
-    return Path(env_path) if env_path else DEFAULT_DB_PATH
+    if env_path:
+        return Path(env_path)
+    if os.environ.get("VERCEL"):
+        return Path("/tmp/phyloalign.db")
+    return DEFAULT_DB_PATH
 
 
 @contextmanager
